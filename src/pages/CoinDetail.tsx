@@ -80,7 +80,7 @@ const CoinDetail = () => {
           month: "short",
           day: "numeric",
         }),
-        price: pricePoint[1].toFixed(2),
+        price: pricePoint[1],
       }));
       setChartData(formattedData);
     } catch (err) {
@@ -120,63 +120,85 @@ const CoinDetail = () => {
     <div>
       <header>
         <div>
-          <div>
-            <h1>Crypto App</h1>
-            <p>Real-time Crptocurrency Data App</p>
+          <div className="lg:max-w-5xl lg:mx-auto p-8">
+            <h1 className="text-4xl text-sky-800 ">Crypto App</h1>
+            <p className="text-gray-400 text-xs mt-2">
+              Real-time Crptocurrency Data App
+            </p>
           </div>
-          <div>
-            <button onClick={() => navigate("/")}>Go back</button>
+          <div className="lg:max-w-5xl lg:mx-auto p-8 ">
+            <button
+              className="border border-[#757575] max-w-85 rounded-full px-2 bg-gray-900 text-sm hover:cursor-pointer"
+              onClick={() => navigate("/")}
+            >
+              Back To List
+            </button>
+            <div className="border border-gray-800/70 mt-4"></div>
           </div>
         </div>
       </header>
 
       {/* coin detail */}
       <div>
-        <div>
-          <div>
-            <img src={coin.image.small} alt={coin.name} />
+        {/* coin name */}
+        {/* container */}
+        <div className="lg:max-w-5xl lg:mx-auto p-8 flex flex-col justify-between bg-white/5 border border-white/10 rounded-xl mx-8 px-4 py-8 mb-15">
+          {/* symbol, name, price change */}
+          <div className="flex justify-between mb-4">
+            <div className="flex">
+              <img
+                className="w-16 h-16 rounded-full mr-4 my-auto md:w-8 md:h-8 md:mr-2"
+                src={coin.image.small}
+                alt={coin.name}
+              />
+              <div>
+                <h1 className="font-bold md:text-sm">{coin.name}</h1>
+                <p className="text-gray-500 md: text-sm">
+                  {coin.symbol.toUpperCase()}
+                </p>
+              </div>
+            </div>
             <div>
-              <h1>{coin.name}</h1>
-              <p>{coin.symbol.toUpperCase()}</p>
+              <h2 className="font-semibold md: text-sm">
+                {formatPrice(coin.market_data.current_price.usd)}
+              </h2>
+              <span
+                className={`inline-block px-2 py-1 text-xs font-semibold rounded-md mt-1 border ${isPositive ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"} md:text-[10px] w-16`}
+              >
+                {isPositive ? "+ " : "- "}
+                {Math.abs(priceChange).toFixed(2)}%
+              </span>
             </div>
           </div>
-          <span className="border border-white">
+          {/* rank */}
+          <span className=" max-w-20 text-black font-bold px-2 rounded-lg md:text-xs bg-sky-300 mb-4">
             Rank #{coin.market_data.market_cap_rank}
           </span>
-        </div>
-
-        <div className="text-right whitespace-nowrap">
-          <div>
-            <h2 className="font-semibold md: text-sm">
-              {formatPrice(coin.market_data.current_price.usd)}
-            </h2>
-            <span
-              className={`inline-block px-2 py-1 text-xs font-semibold rounded-md mt-1 border ${isPositive ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"} md:text-[10px] w-16`}
-            >
-              {isPositive ? "+ " : "- "}
-              {Math.abs(priceChange).toFixed(2)}%
-            </span>
-          </div>
-
-          <div>
-            <div>
-              <span>24 High</span>
-              <span>{formatPrice(coin.market_data.high_24h.usd)}</span>
-            </div>
-            <div>
-              <span>24 Low</span>
-              <span>{formatPrice(coin.market_data.low_24h.usd)}</span>
+          <div className="border border-white/10 mb-4"></div>
+          {/* 24h data */}
+          <div className="text-left whitespace-nowrap">
+            <div className="grid grid-cols-3">
+              <div className="flex flex-col  py-2">
+                <span className="text-xs text-gray-500">24 High</span>
+                <span>{formatPrice(coin.market_data.high_24h.usd)}</span>
+              </div>
+              <div className="flex flex-col  py-2">
+                <span className="text-xs text-gray-500">24 Low</span>
+                <span>{formatPrice(coin.market_data.low_24h.usd)}</span>
+              </div>
+              <div></div>
             </div>
           </div>
         </div>
 
-        <div>
-          <h3>Price Chart (7 Days)</h3>
-          <ResponsiveContainer width="100%" height={400}>
+        {/* chart */}
+        <div className="lg:max-w-5xl lg:mx-auto   bg-white/5 border border-white/10 rounded-xl mx-8 px-4 py-8 mb-15">
+          <h3 className="mb-8 font-bold">Price Chart (7 Days)</h3>
+          <ResponsiveContainer width="100%" height={400} className="-ml-6">
             <LineChart data={chartData}>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="rgba(255, 255, 255, 0.1))"
+                stroke="rgba(255, 255, 255, 0.1)"
               />
               <XAxis
                 dataKey="time"
@@ -187,6 +209,7 @@ const CoinDetail = () => {
                 stroke="#9ca3af"
                 style={{ fontSize: "12px" }}
                 domain={["auto", "auto"]}
+                tickFormatter={(value) => `$${value.toFixed(2)}`}
               />
 
               <Tooltip
@@ -195,6 +218,13 @@ const CoinDetail = () => {
                   border: "1px solid rgba(255, 255, 255, 0.1)",
                   borderRadius: "8px",
                   color: "#e0e0e0",
+                }}
+                formatter={(value: any) => {
+                  const numericValue = Number(value);
+                  return [
+                    `$${isNaN(numericValue) ? "0.00" : numericValue.toFixed(2)}`,
+                    "Price",
+                  ];
                 }}
               />
 
@@ -209,25 +239,32 @@ const CoinDetail = () => {
           </ResponsiveContainer>
         </div>
 
-        <div>
-          <div>
-            <span>Market Cap</span>
+        {/* chart data */}
+        <div className="pb-4 lg:max-w-5xl lg:mx-auto">
+          <div className="flex flex-col bg-white/5 border border-white/10 rounded-xl mx-8 px-4 py-8 mb-4">
+            <span className="text-xs text-gray-500">Market Cap</span>
             <span>${formatMarketCap(coin.market_data.market_cap.usd)}</span>
           </div>
-          <div>
-            <span>Volume (24h)</span>
+          <div className="flex flex-col bg-white/5 border border-white/10 rounded-xl mx-8 px-4 py-8 mb-4">
+            <span className="text-xs text-gray-500">Volume (24h)</span>
             <span>${formatMarketCap(coin.market_data.total_volume.usd)}</span>
           </div>
-          <div>
-            <span>Circulating Supply</span>
+          <div className="flex flex-col bg-white/5 border border-white/10 rounded-xl mx-8 px-4 py-8 mb-4">
+            <span className="text-xs text-gray-500">Circulating Supply</span>
             <span>
-              {coin.market_data.circulating_supply?.toLocaleString() || "N/A"}
+              $
+              {formatMarketCap(
+                coin.market_data.circulating_supply?.toLocaleString() || "N/A",
+              )}
             </span>
           </div>
-          <div>
-            <span>Total Supply</span>
+          <div className="flex flex-col bg-white/5 border border-white/10 rounded-xl mx-8 px-4 py-8 mb-4">
+            <span className="text-xs text-gray-500">Total Supply</span>
             <span>
-              {coin.market_data.total_supply?.toLocaleString() || "N/A"}
+              $
+              {formatMarketCap(
+                coin.market_data.total_supply?.toLocaleString() || "N/A",
+              )}
             </span>
           </div>
         </div>
